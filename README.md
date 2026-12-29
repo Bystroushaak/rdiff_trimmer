@@ -48,6 +48,20 @@ rdiff_trimmer -e my_delta_dir
 
 This will automatically create directory named `my_delta_dir_trimmed`.
 
+## Temporary space
+
+Each selected increment is restored to a temporary directory before it is
+added to the output backup. If the system temporary directory is too small,
+use `--tmp-dir DIR` with any mode to choose an existing, writable directory
+on a larger disk:
+
+```
+rdiff_trimmer --tmp-dir /mnt/scratch -e my_delta_dir
+```
+
+Only the temporary subdirectory created for each restore is removed.
+Existing files in `DIR` are left untouched.
+
 ## Installation
 
 This project may be installed using PIP:
@@ -59,7 +73,8 @@ pip install --user -U rdiff_trimmer
 ## Help
 
 ```
-usage: rdiff_trimmer [-h] [-k LIST] [-o] [-e] [-d] RSYNC_DIR [OUT_DIR]
+usage: rdiff_trimmer [-h] [-k LIST] [-o] [-e] [-d] [--tmp-dir DIR]
+                     RSYNC_DIR [OUT_DIR]
 
 positional arguments:
   RSYNC_DIR             Path to the rsync directory.
@@ -75,6 +90,7 @@ optional arguments:
   -e, --remove-even     Remove even backups. Reduce number of backups to half.
   -d, --disable-compression
                         Disable default gzip compression used by rdiff.
+  --tmp-dir DIR         Create temporary restore directories under DIR.
 ```
 
 ### Real example
