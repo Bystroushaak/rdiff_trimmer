@@ -8,6 +8,8 @@ from tempfile import TemporaryDirectory
 
 import sh
 
+from rdiff_trimmer.progress import ProgressBar
+
 
 def _pydev_fix_fds_after_sh():
     """
@@ -82,10 +84,13 @@ class RdiffAPI:
         disable_compression: bool = False,
     ) -> "RdiffAPI":
         out_rsync = RdiffAPI(out_dir, disable_compression=disable_compression)
-        for increment in sorted(increments_to_keep, key=lambda x: x.timestamp):
-            with TemporaryDirectory(dir=self._tmp_dir) as work_dir:
-                print("Restoring", increment.timestamp)
-                self.restore(work_dir, increment.timestamp)
-                out_rsync.add_increment(work_dir, increment.timestamp)
+        increments = sorted(increments_to_keep, key=lambda x: x.timestamp)
+        with ProgressBar(len(increments)) as progress:
+            for increment in increments:
+                with TemporaryDirectory(dir=self._tmp_dir) as work_dir:
+                    progress.message("Restoring", increment.timestamp)
+                    self.restore(work_dir, increment.timestamp)
+                    out_rsync.add_increment(work_dir, increment.timestamp)
+                progress.advance()
 
         return out_rsync
