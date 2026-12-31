@@ -9,7 +9,6 @@ from rdiff_trimmer.trimmer import keep_one_for_each_month
 from rdiff_trimmer.rdiff_api import RdiffAPI
 from rdiff_trimmer.rdiff_api import Increment
 
-
 DIR_PATH = os.path.abspath(os.path.dirname(__file__))
 DIR_PATH = os.path.join(DIR_PATH, "test_data")
 

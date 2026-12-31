@@ -36,7 +36,7 @@ def main():
     args = parser.parse_args()
 
     if not os.path.exists(args.in_path):
-        sys.stderr.write("`%s` doesn't exists!\n")
+        sys.stderr.write("`%s` doesn't exists!\n" % args.in_path)
         sys.exit(1)
 
     for timestamp, out_path in unpack_into(args.in_path, args.out):

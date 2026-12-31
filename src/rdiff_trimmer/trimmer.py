@@ -1,8 +1,7 @@
 import os
-import os.path
 import sys
+import os.path
 import argparse
-
 import datetime
 from collections import defaultdict
 
@@ -90,11 +89,17 @@ def main(args):
 
     if args.remove_even:
         remove_even(
-            args.rsync_dir, args.out_dir, args.disable_compression, tmp_dir=args.tmp_dir
+            args.rsync_dir,
+            args.out_dir,
+            disable_compression=args.disable_compression,
+            tmp_dir=args.tmp_dir,
         )
     elif args.each_month:
         keep_one_for_each_month(
-            args.rsync_dir, args.out_dir, args.disable_compression, tmp_dir=args.tmp_dir
+            args.rsync_dir,
+            args.out_dir,
+            disable_compression=args.disable_compression,
+            tmp_dir=args.tmp_dir,
         )
     elif args.list:
         with open(args.list) as f:
