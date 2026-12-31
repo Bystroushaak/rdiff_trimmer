@@ -62,6 +62,18 @@ rdiff_trimmer --tmp-dir /mnt/scratch -e my_delta_dir
 Only the temporary subdirectory created for each restore is removed.
 Existing files in `DIR` are left untouched.
 
+## Progress
+
+When run in a terminal, a progress bar shows how many of the selected
+increments are already done:
+
+```
+Restoring 1485899040
+[####..........................] 3/22 (13%)
+```
+
+The bar is written to stderr and is left out when stderr is not a terminal.
+
 ## Installation
 
 This project may be installed using PIP:
