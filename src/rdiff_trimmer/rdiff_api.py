@@ -1,11 +1,10 @@
 import os
 import sys
-from shutil import rmtree
 from typing import Iterable
 from typing import Iterator
 from typing import NamedTuple
 from pathlib import Path
-from tempfile import mkdtemp
+from tempfile import TemporaryDirectory
 
 import sh
 
@@ -42,18 +41,10 @@ class RdiffAPI:
         disable_compression: bool = False,
     ) -> None:
         self.rsync_dir = rsync_dir
-
         self._tmp_dir = tmp_dir
-        if self._tmp_dir is None:
-            self._tmp_dir = mkdtemp()
-
         self._disable_compression = disable_compression
 
         self._options: list[str] = []
-
-    def __del__(self) -> None:
-        if os.path.exists(self._tmp_dir):
-            rmtree(self._tmp_dir)
 
     def yield_increments(self) -> Iterator[Increment]:
         increments = rdiff_backup(
@@ -92,13 +83,9 @@ class RdiffAPI:
     ) -> "RdiffAPI":
         out_rsync = RdiffAPI(out_dir, disable_compression=disable_compression)
         for increment in sorted(increments_to_keep, key=lambda x: x.timestamp):
-            rmtree(self._tmp_dir)
-            os.mkdir(self._tmp_dir)
+            with TemporaryDirectory(dir=self._tmp_dir) as work_dir:
+                print("Restoring", increment.timestamp)
+                self.restore(work_dir, increment.timestamp)
+                out_rsync.add_increment(work_dir, increment.timestamp)
 
-            print("Restoring", increment.timestamp)
-
-            self.restore(self._tmp_dir, increment.timestamp)
-            out_rsync.add_increment(self._tmp_dir, increment.timestamp)
-
-        rmtree(self._tmp_dir)
         return out_rsync

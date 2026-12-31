@@ -10,8 +10,8 @@ from rdiff_trimmer.rdiff_api import RdiffAPI
 from rdiff_trimmer.rdiff_api import Increment
 
 
-def remove_even(rsync_dir, out_dir, disable_compression=False):
-    rsync = RdiffAPI(rsync_dir)
+def remove_even(rsync_dir, out_dir, disable_compression=False, tmp_dir=None):
+    rsync = RdiffAPI(rsync_dir, tmp_dir=tmp_dir)
 
     odd_increments = [
         increment
@@ -23,9 +23,13 @@ def remove_even(rsync_dir, out_dir, disable_compression=False):
 
 
 def keep_one_for_each_month(
-    rsync_dir, out_dir, all_from_last_3_months=True, disable_compression=False
+    rsync_dir,
+    out_dir,
+    all_from_last_3_months=True,
+    disable_compression=False,
+    tmp_dir=None,
 ):
-    rsync = RdiffAPI(rsync_dir)
+    rsync = RdiffAPI(rsync_dir, tmp_dir=tmp_dir)
 
     def get_month_date(increment):
         date = datetime.datetime.fromtimestamp(increment.timestamp)
@@ -85,9 +89,13 @@ def main(args):
         args.out_dir = os.path.abspath(args.rsync_dir) + "_trimmed"
 
     if args.remove_even:
-        remove_even(args.rsync_dir, args.out_dir, args.disable_compression)
+        remove_even(
+            args.rsync_dir, args.out_dir, args.disable_compression, tmp_dir=args.tmp_dir
+        )
     elif args.each_month:
-        keep_one_for_each_month(args.rsync_dir, args.out_dir, args.disable_compression)
+        keep_one_for_each_month(
+            args.rsync_dir, args.out_dir, args.disable_compression, tmp_dir=args.tmp_dir
+        )
     elif args.list:
         with open(args.list) as f:
             increments_to_keep = [
@@ -95,7 +103,7 @@ def main(args):
                 for x in f.read().splitlines()
             ]
 
-        rdiff = RdiffAPI(args.rsync_dir)
+        rdiff = RdiffAPI(args.rsync_dir, tmp_dir=args.tmp_dir)
         rdiff.restore_into(
             args.out_dir,
             increments_to_keep,
@@ -134,6 +142,11 @@ def parse_args_and_call_main():
         help="Disable default gzip compression used by rdiff.",
     )
     parser.add_argument(
+        "--tmp-dir",
+        metavar="DIR",
+        help="Create temporary restore directories under DIR.",
+    )
+    parser.add_argument(
         "rsync_dir", metavar="RSYNC_DIR", help="Path to the rsync directory."
     )
     parser.add_argument(
@@ -148,6 +161,11 @@ def parse_args_and_call_main():
     )
 
     args = parser.parse_args()
+    if args.tmp_dir is not None:
+        if not os.path.isdir(args.tmp_dir):
+            parser.error(f"--tmp-dir is not a directory: {args.tmp_dir}")
+        if not os.access(args.tmp_dir, os.W_OK | os.X_OK):
+            parser.error(f"--tmp-dir is not writable: {args.tmp_dir}")
     main(args)
 
 
